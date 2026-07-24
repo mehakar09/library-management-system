@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Library Management System</title>
+    <title>Subscription & Membership Management Platform</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -13,6 +13,75 @@
             color: #2d3748;
         }
 
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-card h1 {
+            margin-bottom: 30px;
+            text-align: center;
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .login-btn:hover { background: #5568d3; }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 20px;
+            cursor: pointer;
+            color: #667eea;
+        }
+
+        .error-msg {
+            color: #c53030;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        /* Dashboard Styles */
         nav {
             background: #1a365d;
             padding: 16px 32px;
@@ -27,6 +96,13 @@
             margin-right: auto;
         }
 
+        .user-info {
+            color: white;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
         nav button {
             background: transparent;
             border: 1px solid rgba(255,255,255,0.4);
@@ -35,21 +111,17 @@
             border-radius: 6px;
             cursor: pointer;
             font-size: 14px;
-            transition: background 0.2s;
         }
 
-        nav button:hover, nav button.active {
-            background: rgba(255,255,255,0.15);
+        nav button:hover { background: rgba(255,255,255,0.15); }
+
+        .logout-btn {
+            background: #c53030 !important;
+            border: none !important;
         }
 
         .page { display: none; padding: 32px; }
         .page.active { display: block; }
-
-        h2 {
-            font-size: 24px;
-            margin-bottom: 24px;
-            color: #1a365d;
-        }
 
         .card {
             background: white;
@@ -78,12 +150,9 @@
             border-radius: 6px;
             font-size: 14px;
             outline: none;
-            min-width: 180px;
         }
 
-        input:focus { border-color: #1a365d; }
-
-        button.btn {
+        .btn {
             padding: 8px 20px;
             background: #1a365d;
             color: white;
@@ -91,14 +160,11 @@
             border-radius: 6px;
             cursor: pointer;
             font-size: 14px;
-            transition: background 0.2s;
         }
 
-        button.btn:hover { background: #2a4a7f; }
-        button.btn.green { background: #276749; }
-        button.btn.green:hover { background: #2f855a; }
-        button.btn.red { background: #9b2c2c; }
-        button.btn.red:hover { background: #c53030; }
+        .btn:hover { background: #2a4a7f; }
+        .btn.green { background: #276749; }
+        .btn.green:hover { background: #2f855a; }
 
         table {
             width: 100%;
@@ -111,15 +177,12 @@
             padding: 10px 14px;
             text-align: left;
             font-weight: 600;
-            color: #4a5568;
         }
 
         td {
             padding: 10px 14px;
             border-bottom: 1px solid #e2e8f0;
         }
-
-        tr:hover td { background: #f7fafc; }
 
         .badge {
             padding: 3px 10px;
@@ -129,487 +192,303 @@
         }
 
         .badge.green { background: #c6f6d5; color: #276749; }
-        .badge.red { background: #fed7d7; color: #9b2c2c; }
         .badge.blue { background: #bee3f8; color: #2b6cb0; }
-        .badge.orange { background: #feebc8; color: #c05621; }
+        .badge.red { background: #fed7d7; color: #9b2c2c; }
 
-        .msg {
-            padding: 10px 16px;
-            border-radius: 6px;
-            margin-top: 12px;
-            font-size: 14px;
-            display: none;
-        }
-
-        .msg.success { background: #c6f6d5; color: #276749; display: block; }
-        .msg.error { background: #fed7d7; color: #9b2c2c; display: block; }
+        .admin-only { background: #fef5e7; border-left: 4px solid #f39c12; }
     </style>
 </head>
 <body>
 
-<nav>
-    <h1>📚 Library Management</h1>
-    <button class="active" onclick="showPage('books')">Books</button>
-    <button onclick="showPage('users')">Users</button>
-    <button onclick="showPage('transactions')">Transactions</button>
-    <button onclick="showPage('fines')">Fines</button>
-    <button onclick="showPage('periodicals')">Periodicals</button>
-</nav>
-
-<!-- BOOKS PAGE -->
-<div id="books" class="page active">
-    <h2>Books</h2>
-
-    <div class="card">
-        <h3>Add New Book</h3>
-        <div class="form-row">
-            <input id="bookTitle" placeholder="Title" />
-            <input id="bookAuthor" placeholder="Author" />
-            <button class="btn" onclick="addBook()">Add Book</button>
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-container">
+    <div class="login-card">
+        <h1>📚 Subscription Platform</h1>
+        
+        <div id="loginForm">
+            <h3 style="text-align: center; margin-bottom: 20px;">Login</h3>
+            <div class="form-group">
+                <label>Username</label>
+                <input id="loginUsername" type="text" placeholder="Enter username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input id="loginPassword" type="password" placeholder="Enter password">
+            </div>
+            <button class="login-btn" onclick="handleLogin()">Login</button>
+            <div class="toggle-link" onclick="toggleForm()">Don't have account? Register</div>
+            <div id="loginError" class="error-msg"></div>
         </div>
-        <div id="bookMsg" class="msg"></div>
-    </div>
 
-    <div class="card">
-        <h3>Add Copy to Book</h3>
-        <div class="form-row">
-            <input id="copyBookId" placeholder="Book ID" type="number" />
-            <button class="btn green" onclick="addCopy()">Add Copy</button>
+        <div id="registerForm" style="display: none;">
+            <h3 style="text-align: center; margin-bottom: 20px;">Register</h3>
+            <div class="form-group">
+                <label>Name</label>
+                <input id="regName" type="text" placeholder="Full name">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input id="regEmail" type="email" placeholder="Email">
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                <input id="regUsername" type="text" placeholder="Choose username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input id="regPassword" type="password" placeholder="Password">
+            </div>
+            <button class="login-btn" onclick="handleRegister()">Register</button>
+            <div class="toggle-link" onclick="toggleForm()">Already have account? Login</div>
+            <div id="regError" class="error-msg"></div>
         </div>
-        <div id="copyMsg" class="msg"></div>
-    </div>
-
-    <div class="card">
-        <h3>All Books</h3>
-        <table id="booksTable">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Title</th>
-                    <th>Author</th>
-                    <th>Available Copies</th>
-                </tr>
-            </thead>
-            <tbody id="booksBody"></tbody>
-        </table>
     </div>
 </div>
 
-<!-- USERS PAGE -->
-<div id="users" class="page">
-    <h2>Users</h2>
-
-    <div class="card">
-        <h3>Add New User</h3>
-        <div class="form-row">
-            <input id="userName" placeholder="Name" />
-            <input id="userEmail" placeholder="Email" />
-            <button class="btn" onclick="addUser()">Add User</button>
+<!-- DASHBOARD PAGE -->
+<div id="dashboardPage" style="display: none;">
+    <nav>
+        <h1>📚 Subscription Platform</h1>
+        <div class="user-info">
+            <span id="userRole"></span>
+            <span id="userName"></span>
+            <button class="logout-btn" onclick="handleLogout()">Logout</button>
         </div>
-        <div id="userMsg" class="msg"></div>
-    </div>
+    </nav>
 
-    <div class="card">
-        <h3>Grant Membership</h3>
-        <div class="form-row">
-            <input id="memberUserId" placeholder="User ID" type="number" />
-            <input id="memberExpiry" type="date" />
-            <button class="btn green" onclick="grantMembership()">Grant Membership</button>
+    <div style="padding: 32px;">
+        <!-- MEMBER DASHBOARD -->
+        <div id="memberDash" class="page active">
+            <h2>My Dashboard</h2>
+            <div class="card">
+                <h3>Account Status</h3>
+                <p>Membership: <span class="badge green" id="memberStatus">Active</span></p>
+                <p>Expiry Date: <span id="expiryDate">—</span></p>
+            </div>
+
+            <div class="card">
+                <h3>My Transactions</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Book</th>
+                            <th>Issue Date</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="memberTransactions"></tbody>
+                </table>
+            </div>
         </div>
-        <div id="memberMsg" class="msg"></div>
-    </div>
 
-    <div class="card">
-        <h3>All Users</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Membership</th>
-                    <th>Expiry</th>
-                </tr>
-            </thead>
-            <tbody id="usersBody"></tbody>
-        </table>
-    </div>
-</div>
+        <!-- ADMIN DASHBOARD -->
+        <div id="adminDash" class="page">
+            <h2>Admin Dashboard</h2>
+            
+            <div class="card admin-only">
+                <h3>📊 Platform Analytics</h3>
+                <p>Total Users: <strong id="totalUsers">0</strong></p>
+                <p>Active Memberships: <strong id="activeMemberships">0</strong></p>
+                <p>Total Transactions: <strong id="totalTransactions">0</strong></p>
+            </div>
 
-<!-- TRANSACTIONS PAGE -->
-<div id="transactions" class="page">
-    <h2>Transactions</h2>
+            <div class="card admin-only">
+                <h3>User Management</h3>
+                <div class="form-row">
+                    <select id="adminAction">
+                        <option value="view">View Users</option>
+                        <option value="suspend">Suspend User</option>
+                        <option value="delete">Delete User</option>
+                    </select>
+                    <button class="btn green" onclick="adminAction()">Execute</button>
+                </div>
+            </div>
 
-    <div class="card">
-        <h3>Issue Book</h3>
-        <div class="form-row">
-            <input id="issueUserId" placeholder="User ID" type="number" />
-            <input id="issueCopyId" placeholder="Book Copy ID" type="number" />
-            <button class="btn green" onclick="issueBook()">Issue Book</button>
+            <div class="card admin-only">
+                <h3>All Users</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Membership</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allUsers"></tbody>
+                </table>
+            </div>
         </div>
-        <div id="issueMsg" class="msg"></div>
-    </div>
-
-    <div class="card">
-        <h3>Return Book</h3>
-        <div class="form-row">
-            <input id="returnTxnId" placeholder="Transaction ID" type="number" />
-            <select id="returnCondition">
-                <option value="GOOD">Good Condition</option>
-                <option value="DAMAGED">Damaged</option>
-                <option value="LOST">Lost</option>
-            </select>
-            <button class="btn red" onclick="returnBook()">Return Book</button>
-        </div>
-        <div id="returnMsg" class="msg"></div>
-    </div>
-
-    <div class="card">
-        <h3>All Transactions</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>User</th>
-                    <th>Book</th>
-                    <th>Issue Date</th>
-                    <th>Return Date</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody id="transactionsBody"></tbody>
-        </table>
-    </div>
-</div>
-
-<!-- FINES PAGE -->
-<div id="fines" class="page">
-    <h2>Fines</h2>
-
-    <div class="card">
-        <h3>Mark Fine as Paid</h3>
-        <div class="form-row">
-            <input id="fineId" placeholder="Fine ID" type="number" />
-            <button class="btn green" onclick="payFine()">Mark as Paid</button>
-        </div>
-        <div id="fineMsg" class="msg"></div>
-    </div>
-
-    <div class="card">
-        <h3>All Fines</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>User</th>
-                    <th>Reason</th>
-                    <th>Amount</th>
-                    <th>Issued Date</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody id="finesBody"></tbody>
-        </table>
-    </div>
-</div>
-
-<!-- PERIODICALS PAGE -->
-<div id="periodicals" class="page">
-    <h2>Periodicals</h2>
-
-    <div class="card">
-        <h3>Add Periodical</h3>
-        <div class="form-row">
-            <input id="periodicalName" placeholder="Name (e.g. Times of India)" />
-            <select id="periodicalType">
-                <option value="NEWSPAPER">Newspaper</option>
-                <option value="MAGAZINE">Magazine</option>
-            </select>
-            <input id="periodicalLang" placeholder="Language" />
-            <button class="btn" onclick="addPeriodical()">Add</button>
-        </div>
-        <div id="periodicalMsg" class="msg"></div>
-    </div>
-
-    <div class="card">
-        <h3>Mark In Use / Returned</h3>
-        <div class="form-row">
-            <input id="periodicalId" placeholder="Periodical ID" type="number" />
-            <input id="periodicalUserId" placeholder="User ID (for in-use)" type="number" />
-            <button class="btn red" onclick="markInUse()">Mark In Use</button>
-            <button class="btn green" onclick="markReturned()">Mark Returned</button>
-        </div>
-    </div>
-
-    <div class="card">
-        <h3>Today's Periodicals</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Language</th>
-                    <th>Available</th>
-                    <th>Currently With</th>
-                </tr>
-            </thead>
-            <tbody id="periodicalsBody"></tbody>
-        </table>
     </div>
 </div>
 
 <script>
     const API = 'http://localhost:8080';
+    let token = localStorage.getItem('token');
+    let currentRole = localStorage.getItem('role');
+    let userId = localStorage.getItem('userId');
+    let userName = localStorage.getItem('userName');
 
-    function showPage(name) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
-        document.getElementById(name).classList.add('active');
-        event.target.classList.add('active');
-        loadPage(name);
+    // Check if already logged in
+    if (token && currentRole) {
+        showDashboard();
     }
 
-    function loadPage(name) {
-        if (name === 'books') loadBooks();
-        if (name === 'users') loadUsers();
-        if (name === 'transactions') loadTransactions();
-        if (name === 'fines') loadFines();
-        if (name === 'periodicals') loadPeriodicals();
+    function toggleForm() {
+        document.getElementById('loginForm').style.display = 
+            document.getElementById('loginForm').style.display === 'none' ? 'block' : 'none';
+        document.getElementById('registerForm').style.display = 
+            document.getElementById('registerForm').style.display === 'none' ? 'block' : 'none';
     }
 
-    function showMsg(id, text, type) {
-        const el = document.getElementById(id);
-        el.textContent = text;
-        el.className = `msg ${type}`;
-        setTimeout(() => el.className = 'msg', 3000);
-    }
+    async function handleLogin() {
+        const username = document.getElementById('loginUsername').value;
+        const password = document.getElementById('loginPassword').value;
 
-    function badge(text, color) {
-        return `<span class="badge ${color}">${text}</span>`;
-    }
+        try {
+            const res = await fetch(`${API}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
 
-    // ── BOOKS ──
-    async function loadBooks() {
-        const books = await fetch(`${API}/books`).then(r => r.json());
-        const tbody = document.getElementById('booksBody');
-        tbody.innerHTML = '';
-        for (const book of books) {
-            const count = await fetch(`${API}/book-copies/book/${book.id}/available-count`).then(r => r.json());
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${book.id}</td>
-                <td>${book.title}</td>
-                <td>${book.author}</td>
-                <td>${count > 0 ? badge(count + ' available', 'green') : badge('None available', 'red')}</td>
-            `;
-            tbody.appendChild(tr);
+            const data = await res.json();
+
+            if (data.success) {
+                token = data.token;
+                currentRole = data.role;
+                userId = data.userId;
+                userName = username;
+
+                localStorage.setItem('token', token);
+                localStorage.setItem('role', currentRole);
+                localStorage.setItem('userId', userId);
+                localStorage.setItem('userName', userName);
+
+                showDashboard();
+            } else {
+                document.getElementById('loginError').textContent = data.error || 'Login failed';
+            }
+        } catch (e) {
+            document.getElementById('loginError').textContent = 'Network error';
         }
     }
 
-    async function addBook() {
-        const title = document.getElementById('bookTitle').value.trim();
-        const author = document.getElementById('bookAuthor').value.trim();
-        if (!title || !author) return showMsg('bookMsg', 'Please fill in both fields', 'error');
-        const res = await fetch(`${API}/books`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, author })
-        });
-        if (res.ok) {
-            showMsg('bookMsg', 'Book added successfully', 'success');
-            document.getElementById('bookTitle').value = '';
-            document.getElementById('bookAuthor').value = '';
-            loadBooks();
+    async function handleRegister() {
+        const name = document.getElementById('regName').value;
+        const email = document.getElementById('regEmail').value;
+        const username = document.getElementById('regUsername').value;
+        const password = document.getElementById('regPassword').value;
+
+        try {
+            const res = await fetch(`${API}/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, username, password })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                token = data.token;
+                currentRole = data.role;
+                userId = data.userId;
+                userName = username;
+
+                localStorage.setItem('token', token);
+                localStorage.setItem('role', currentRole);
+                localStorage.setItem('userId', userId);
+                localStorage.setItem('userName', userName);
+
+                showDashboard();
+            } else {
+                document.getElementById('regError').textContent = data.error || 'Registration failed';
+            }
+        } catch (e) {
+            document.getElementById('regError').textContent = 'Network error';
+        }
+    }
+
+    function showDashboard() {
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('dashboardPage').style.display = 'block';
+        document.getElementById('userName').textContent = `Welcome, ${userName}`;
+        document.getElementById('userRole').textContent = `[${currentRole}]`;
+
+        if (currentRole === 'ADMIN' || currentRole === 'LIBRARIAN') {
+            document.getElementById('memberDash').style.display = 'none';
+            document.getElementById('adminDash').style.display = 'block';
+            loadAdminData();
         } else {
-            showMsg('bookMsg', 'Failed to add book', 'error');
+            document.getElementById('memberDash').style.display = 'block';
+            document.getElementById('adminDash').style.display = 'none';
+            loadMemberData();
         }
     }
 
-    async function addCopy() {
-        const bookId = document.getElementById('copyBookId').value;
-        if (!bookId) return showMsg('copyMsg', 'Please enter a Book ID', 'error');
-        const res = await fetch(`${API}/books/${bookId}/copies`, { method: 'POST' });
-        if (res.ok) {
-            showMsg('copyMsg', 'Copy added successfully', 'success');
-            loadBooks();
-        } else {
-            showMsg('copyMsg', 'Failed — check Book ID', 'error');
+    function handleLogout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('role');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('userName');
+
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('dashboardPage').style.display = 'none';
+        document.getElementById('loginForm').style.display = 'block';
+        document.getElementById('registerForm').style.display = 'none';
+    }
+
+    async function loadAdminData() {
+        try {
+            const usersRes = await fetch(`${API}/users`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const users = await usersRes.json();
+
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('activeMemberships').textContent = users.filter(u => u.hasMembership).length;
+
+            document.getElementById('allUsers').innerHTML = users.map(u => `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.name}</td>
+                    <td>${u.email}</td>
+                    <td>${u.hasMembership ? '✓ Active' : '✗ Inactive'}</td>
+                    <td>${u.role}</td>
+                </tr>
+            `).join('');
+        } catch (e) {
+            console.error('Failed to load admin data', e);
         }
     }
 
-    // ── USERS ──
-    async function loadUsers() {
-        const users = await fetch(`${API}/users`).then(r => r.json());
-        const tbody = document.getElementById('usersBody');
-        tbody.innerHTML = users.map(u => `
-            <tr>
-                <td>${u.id}</td>
-                <td>${u.name}</td>
-                <td>${u.email}</td>
-                <td>${u.hasMembership ? badge('Active', 'green') : badge('No Membership', 'red')}</td>
-                <td>${u.membershipExpiryDate || '—'}</td>
-            </tr>
-        `).join('');
-    }
+    async function loadMemberData() {
+        try {
+            const txnRes = await fetch(`${API}/transactions/user/${userId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const transactions = await txnRes.json();
 
-    async function addUser() {
-        const name = document.getElementById('userName').value.trim();
-        const email = document.getElementById('userEmail').value.trim();
-        if (!name || !email) return showMsg('userMsg', 'Please fill in both fields', 'error');
-        const res = await fetch(`${API}/users`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, email })
-        });
-        if (res.ok) {
-            showMsg('userMsg', 'User added successfully', 'success');
-            document.getElementById('userName').value = '';
-            document.getElementById('userEmail').value = '';
-            loadUsers();
-        } else {
-            showMsg('userMsg', 'Failed to add user', 'error');
-        }
-    }
-
-    async function grantMembership() {
-        const id = document.getElementById('memberUserId').value;
-        const expiry = document.getElementById('memberExpiry').value;
-        if (!id || !expiry) return showMsg('memberMsg', 'Please fill in both fields', 'error');
-        const res = await fetch(`${API}/users/${id}/grant-membership?expiryDate=${expiry}`, { method: 'PUT' });
-        if (res.ok) {
-            showMsg('memberMsg', 'Membership granted', 'success');
-            loadUsers();
-        } else {
-            showMsg('memberMsg', 'Failed — check User ID', 'error');
-        }
-    }
-
-    // ── TRANSACTIONS ──
-    async function loadTransactions() {
-        const txns = await fetch(`${API}/transactions`).then(r => r.json());
-        const tbody = document.getElementById('transactionsBody');
-        tbody.innerHTML = txns.map(t => {
-            const statusColor = t.status === 'ISSUED' ? 'blue' : t.status === 'RETURNED' ? 'green' : 'red';
-            return `
+            document.getElementById('memberTransactions').innerHTML = transactions.map(t => `
                 <tr>
                     <td>${t.id}</td>
-                    <td>${t.user?.name || '—'}</td>
                     <td>${t.bookCopy?.book?.title || '—'}</td>
                     <td>${t.issueDate}</td>
                     <td>${t.returnDate || '—'}</td>
-                    <td>${badge(t.status, statusColor)}</td>
+                    <td><span class="badge blue">${t.status}</span></td>
                 </tr>
-            `;
-        }).join('');
-    }
-
-    async function issueBook() {
-        const userId = document.getElementById('issueUserId').value;
-        const copyId = document.getElementById('issueCopyId').value;
-        if (!userId || !copyId) return showMsg('issueMsg', 'Please fill in both fields', 'error');
-        const res = await fetch(`${API}/transactions/issue?userId=${userId}&bookCopyId=${copyId}`, { method: 'POST' });
-        if (res.ok) {
-            showMsg('issueMsg', 'Book issued successfully', 'success');
-            loadTransactions();
-        } else {
-            const err = await res.json();
-            showMsg('issueMsg', err.message || 'Failed to issue book', 'error');
+            `).join('');
+        } catch (e) {
+            console.error('Failed to load member data', e);
         }
     }
 
-    async function returnBook() {
-        const txnId = document.getElementById('returnTxnId').value;
-        const condition = document.getElementById('returnCondition').value;
-        if (!txnId) return showMsg('returnMsg', 'Please enter Transaction ID', 'error');
-        const res = await fetch(`${API}/transactions/return/${txnId}?condition=${condition}`, { method: 'PUT' });
-        if (res.ok) {
-            showMsg('returnMsg', 'Book returned successfully', 'success');
-            loadTransactions();
-        } else {
-            showMsg('returnMsg', 'Failed to return book', 'error');
-        }
+    function adminAction() {
+        alert('Admin actions coming soon');
     }
-
-    // ── FINES ──
-    async function loadFines() {
-        const fines = await fetch(`${API}/fines`).then(r => r.json());
-        const tbody = document.getElementById('finesBody');
-        tbody.innerHTML = fines.map(f => `
-            <tr>
-                <td>${f.id}</td>
-                <td>${f.user?.name || '—'}</td>
-                <td>${f.reason}</td>
-                <td>₹${f.amount}</td>
-                <td>${f.issuedDate}</td>
-                <td>${f.paid ? badge('Paid', 'green') : badge('Unpaid', 'red')}</td>
-            </tr>
-        `).join('');
-    }
-
-    async function payFine() {
-        const id = document.getElementById('fineId').value;
-        if (!id) return showMsg('fineMsg', 'Please enter Fine ID', 'error');
-        const res = await fetch(`${API}/fines/${id}/pay`, { method: 'PUT' });
-        if (res.ok) {
-            showMsg('fineMsg', 'Fine marked as paid', 'success');
-            loadFines();
-        } else {
-            showMsg('fineMsg', 'Failed — check Fine ID', 'error');
-        }
-    }
-
-    // ── PERIODICALS ──
-    async function loadPeriodicals() {
-        const items = await fetch(`${API}/periodicals/today`).then(r => r.json());
-        const tbody = document.getElementById('periodicalsBody');
-        tbody.innerHTML = items.map(p => `
-            <tr>
-                <td>${p.id}</td>
-                <td>${p.name}</td>
-                <td>${badge(p.type, p.type === 'NEWSPAPER' ? 'blue' : 'orange')}</td>
-                <td>${p.language}</td>
-                <td>${p.available ? badge('Available', 'green') : badge('In Use', 'red')}</td>
-                <td>${p.currentlyWithUserId ? 'User #' + p.currentlyWithUserId : '—'}</td>
-            </tr>
-        `).join('');
-    }
-
-    async function addPeriodical() {
-        const name = document.getElementById('periodicalName').value.trim();
-        const type = document.getElementById('periodicalType').value;
-        const language = document.getElementById('periodicalLang').value.trim();
-        if (!name || !language) return showMsg('periodicalMsg', 'Please fill in all fields', 'error');
-        const res = await fetch(`${API}/periodicals`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, type, language })
-        });
-        if (res.ok) {
-            showMsg('periodicalMsg', 'Periodical added', 'success');
-            loadPeriodicals();
-        } else {
-            showMsg('periodicalMsg', 'Failed to add', 'error');
-        }
-    }
-
-    async function markInUse() {
-        const id = document.getElementById('periodicalId').value;
-        const userId = document.getElementById('periodicalUserId').value;
-        if (!id || !userId) return;
-        const res = await fetch(`${API}/periodicals/${id}/mark-in-use?userId=${userId}`, { method: 'PUT' });
-        if (res.ok) loadPeriodicals();
-    }
-
-    async function markReturned() {
-        const id = document.getElementById('periodicalId').value;
-        if (!id) return;
-        const res = await fetch(`${API}/periodicals/${id}/mark-returned`, { method: 'PUT' });
-        if (res.ok) loadPeriodicals();
-    }
-
-    // Load books on startup
-    loadBooks();
 </script>
 
 </body>

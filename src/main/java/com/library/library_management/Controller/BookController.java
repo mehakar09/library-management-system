@@ -2,10 +2,14 @@ package com.library.library_management.Controller;
 
 import com.library.library_management.model.Book;
 import com.library.library_management.model.BookCopy;
-import com.library.library_management.Service.BookService;
 import com.library.library_management.Service.BookCopyService;
+import com.library.library_management.Service.BookService;
+
+import jakarta.servlet.http.HttpServletRequest;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
@@ -19,7 +23,14 @@ public class BookController {
     private BookCopyService bookCopyService;
 
     @PostMapping
-    public Book addBook(@RequestBody Book book) {
+    public Book addBook(@RequestBody Book book, HttpServletRequest request) {
+
+        String role = (String) request.getAttribute("role");
+
+        if (role == null || (!role.equals("ADMIN") && !role.equals("LIBRARIAN"))) {
+            throw new RuntimeException("Unauthorized - Admin or Librarian access required");
+        }
+
         return bookService.addBook(book);
     }
 

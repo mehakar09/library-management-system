@@ -1,6 +1,11 @@
 package com.library.library_management.Controller;
 
+import com.library.library_management.model.Book;
 import com.library.library_management.model.Transaction;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import com.library.library_management.Service.BookService;
 import com.library.library_management.Service.TransactionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -12,6 +17,18 @@ public class TransactionController {
 
     @Autowired
     private TransactionService transactionService;
+
+    @Autowired
+   private BookService bookService;
+
+    @PostMapping
+public Book addBook(@RequestBody Book book, HttpServletRequest request) {
+    String role = (String) request.getAttribute("role");
+    if (role == null || (!role.equals("ADMIN") && !role.equals("LIBRARIAN"))) {
+        throw new RuntimeException("Unauthorized - Admin or Librarian access required");
+    }
+    return bookService.addBook(book);
+}
 
     @PostMapping("/issue")
     public Transaction issueBook(
