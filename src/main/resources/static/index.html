@@ -81,7 +81,6 @@
             font-size: 14px;
         }
 
-        /* Dashboard Styles */
         nav {
             background: #1a365d;
             padding: 16px 32px;
@@ -96,13 +95,6 @@
             margin-right: auto;
         }
 
-        .user-info {
-            color: white;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
-
         nav button {
             background: transparent;
             border: 1px solid rgba(255,255,255,0.4);
@@ -111,17 +103,35 @@
             border-radius: 6px;
             cursor: pointer;
             font-size: 14px;
+            transition: background 0.2s;
         }
 
-        nav button:hover { background: rgba(255,255,255,0.15); }
+        nav button:hover, nav button.active {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .user-info {
+            color: white;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
 
         .logout-btn {
             background: #c53030 !important;
             border: none !important;
         }
 
+        .logout-btn:hover { background: #9b2c2c !important; }
+
         .page { display: none; padding: 32px; }
         .page.active { display: block; }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 24px;
+            color: #1a365d;
+        }
 
         .card {
             background: white;
@@ -160,6 +170,7 @@
             border-radius: 6px;
             cursor: pointer;
             font-size: 14px;
+            transition: background 0.2s;
         }
 
         .btn:hover { background: #2a4a7f; }
@@ -189,13 +200,20 @@
             border-radius: 20px;
             font-size: 12px;
             font-weight: 600;
+            display: inline-block;
         }
 
         .badge.green { background: #c6f6d5; color: #276749; }
         .badge.blue { background: #bee3f8; color: #2b6cb0; }
         .badge.red { background: #fed7d7; color: #9b2c2c; }
 
-        .admin-only { background: #fef5e7; border-left: 4px solid #f39c12; }
+        .admin-badge {
+            background: #fef5e7;
+            border-left: 4px solid #f39c12;
+            padding-left: 20px;
+        }
+
+        p { margin-bottom: 8px; }
     </style>
 </head>
 <body>
@@ -245,82 +263,112 @@
     </div>
 </div>
 
-<!-- DASHBOARD PAGE -->
+<!-- DASHBOARD -->
 <div id="dashboardPage" style="display: none;">
     <nav>
         <h1>📚 Subscription Platform</h1>
+        <div id="navButtonsContainer" style="display: flex; gap: 12px;"></div>
         <div class="user-info">
-            <span id="userRole"></span>
-            <span id="userName"></span>
+            <span id="userDisplay"></span>
             <button class="logout-btn" onclick="handleLogout()">Logout</button>
         </div>
     </nav>
 
-    <div style="padding: 32px;">
-        <!-- MEMBER DASHBOARD -->
-        <div id="memberDash" class="page active">
-            <h2>My Dashboard</h2>
-            <div class="card">
-                <h3>Account Status</h3>
-                <p>Membership: <span class="badge green" id="memberStatus">Active</span></p>
-                <p>Expiry Date: <span id="expiryDate">—</span></p>
-            </div>
-
-            <div class="card">
-                <h3>My Transactions</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Book</th>
-                            <th>Issue Date</th>
-                            <th>Return Date</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="memberTransactions"></tbody>
-                </table>
-            </div>
+    <!-- MEMBER PAGE -->
+    <div id="memberPage" class="page active">
+        <h2>My Dashboard</h2>
+        
+        <div class="card">
+            <h3>Account Status</h3>
+            <p>Membership: <span class="badge green" id="memberStatus">Active</span></p>
+            <p>Expiry Date: <span id="expiryDate">—</span></p>
         </div>
 
-        <!-- ADMIN DASHBOARD -->
-        <div id="adminDash" class="page">
-            <h2>Admin Dashboard</h2>
-            
-            <div class="card admin-only">
-                <h3>📊 Platform Analytics</h3>
-                <p>Total Users: <strong id="totalUsers">0</strong></p>
-                <p>Active Memberships: <strong id="activeMemberships">0</strong></p>
-                <p>Total Transactions: <strong id="totalTransactions">0</strong></p>
-            </div>
+        <div class="card">
+            <h3>My Transactions</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="memberTransactions"></tbody>
+            </table>
+        </div>
 
-            <div class="card admin-only">
-                <h3>User Management</h3>
-                <div class="form-row">
-                    <select id="adminAction">
-                        <option value="view">View Users</option>
-                        <option value="suspend">Suspend User</option>
-                        <option value="delete">Delete User</option>
-                    </select>
-                    <button class="btn green" onclick="adminAction()">Execute</button>
-                </div>
-            </div>
+        <div class="card">
+            <h3>My Fines</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Reason</th>
+                        <th>Amount</th>
+                        <th>Issued Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="memberFines"></tbody>
+            </table>
+        </div>
+    </div>
 
-            <div class="card admin-only">
-                <h3>All Users</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Email</th>
-                            <th>Membership</th>
-                            <th>Role</th>
-                        </tr>
-                    </thead>
-                    <tbody id="allUsers"></tbody>
-                </table>
+    <!-- ADMIN PAGE -->
+    <div id="adminPage" class="page">
+        <h2>Admin Dashboard</h2>
+        
+        <div class="card admin-badge">
+            <h3>📊 Platform Analytics</h3>
+            <p>Total Users: <strong id="totalUsers">0</strong></p>
+            <p>Active Memberships: <strong id="activeMemberships">0</strong></p>
+            <p>Total Transactions: <strong id="totalTransactions">0</strong></p>
+            <p>Total Fines: <strong id="totalFines">0</strong></p>
+        </div>
+
+        <div class="card admin-badge">
+            <h3>Books Management</h3>
+            <div class="form-row">
+                <input id="bookTitle" placeholder="Title">
+                <input id="bookAuthor" placeholder="Author">
+                <button class="btn green" onclick="adminAddBook()">Add Book</button>
             </div>
+            <div id="bookMsg" class="error-msg" style="color: #276749;"></div>
+        </div>
+
+        <div class="card admin-badge">
+            <h3>All Users</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Membership</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody id="allUsers"></tbody>
+            </table>
+        </div>
+
+        <div class="card admin-badge">
+            <h3>All Fines</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Reason</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="allFines"></tbody>
+            </table>
         </div>
     </div>
 </div>
@@ -332,7 +380,6 @@
     let userId = localStorage.getItem('userId');
     let userName = localStorage.getItem('userName');
 
-    // Check if already logged in
     if (token && currentRole) {
         showDashboard();
     }
@@ -415,16 +462,16 @@
     function showDashboard() {
         document.getElementById('loginPage').style.display = 'none';
         document.getElementById('dashboardPage').style.display = 'block';
-        document.getElementById('userName').textContent = `Welcome, ${userName}`;
-        document.getElementById('userRole').textContent = `[${currentRole}]`;
+
+        document.getElementById('userDisplay').textContent = `[${currentRole}] ${userName}`;
 
         if (currentRole === 'ADMIN' || currentRole === 'LIBRARIAN') {
-            document.getElementById('memberDash').style.display = 'none';
-            document.getElementById('adminDash').style.display = 'block';
+            document.getElementById('memberPage').classList.remove('active');
+            document.getElementById('adminPage').classList.add('active');
             loadAdminData();
         } else {
-            document.getElementById('memberDash').style.display = 'block';
-            document.getElementById('adminDash').style.display = 'none';
+            document.getElementById('adminPage').classList.remove('active');
+            document.getElementById('memberPage').classList.add('active');
             loadMemberData();
         }
     }
@@ -437,8 +484,42 @@
 
         document.getElementById('loginPage').style.display = 'flex';
         document.getElementById('dashboardPage').style.display = 'none';
-        document.getElementById('loginForm').style.display = 'block';
-        document.getElementById('registerForm').style.display = 'none';
+    }
+
+    async function loadMemberData() {
+        try {
+            const txnRes = await fetch(`${API}/transactions/user/${userId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const transactions = await txnRes.json();
+
+            document.getElementById('memberTransactions').innerHTML = transactions.map(t => `
+                <tr>
+                    <td>${t.id}</td>
+                    <td>${t.bookCopy?.book?.title || '—'}</td>
+                    <td>${t.issueDate}</td>
+                    <td>${t.returnDate || '—'}</td>
+                    <td><span class="badge blue">${t.status}</span></td>
+                </tr>
+            `).join('');
+
+            const finesRes = await fetch(`${API}/fines/user/${userId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const fines = await finesRes.json();
+
+            document.getElementById('memberFines').innerHTML = fines.map(f => `
+                <tr>
+                    <td>${f.id}</td>
+                    <td>${f.reason}</td>
+                    <td>₹${f.amount}</td>
+                    <td>${f.issuedDate}</td>
+                    <td><span class="badge ${f.paid ? 'green' : 'red'}">${f.paid ? 'Paid' : 'Unpaid'}</span></td>
+                </tr>
+            `).join('');
+        } catch (e) {
+            console.error('Failed to load member data', e);
+        }
     }
 
     async function loadAdminData() {
@@ -460,34 +541,59 @@
                     <td>${u.role}</td>
                 </tr>
             `).join('');
+
+            const txnRes = await fetch(`${API}/transactions`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const transactions = await txnRes.json();
+            document.getElementById('totalTransactions').textContent = transactions.length;
+
+            const finesRes = await fetch(`${API}/fines`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const fines = await finesRes.json();
+            document.getElementById('totalFines').textContent = fines.length;
+
+            document.getElementById('allFines').innerHTML = fines.map(f => `
+                <tr>
+                    <td>${f.id}</td>
+                    <td>${f.user?.name || '—'}</td>
+                    <td>${f.reason}</td>
+                    <td>₹${f.amount}</td>
+                    <td><span class="badge ${f.paid ? 'green' : 'red'}">${f.paid ? 'Paid' : 'Unpaid'}</span></td>
+                </tr>
+            `).join('');
         } catch (e) {
             console.error('Failed to load admin data', e);
         }
     }
 
-    async function loadMemberData() {
+    async function adminAddBook() {
+        const title = document.getElementById('bookTitle').value;
+        const author = document.getElementById('bookAuthor').value;
+
         try {
-            const txnRes = await fetch(`${API}/transactions/user/${userId}`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+            const res = await fetch(`${API}/books`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ title, author })
             });
-            const transactions = await txnRes.json();
 
-            document.getElementById('memberTransactions').innerHTML = transactions.map(t => `
-                <tr>
-                    <td>${t.id}</td>
-                    <td>${t.bookCopy?.book?.title || '—'}</td>
-                    <td>${t.issueDate}</td>
-                    <td>${t.returnDate || '—'}</td>
-                    <td><span class="badge blue">${t.status}</span></td>
-                </tr>
-            `).join('');
+            if (res.ok) {
+                document.getElementById('bookMsg').textContent = 'Book added successfully!';
+                document.getElementById('bookMsg').style.color = '#276749';
+                setTimeout(() => document.getElementById('bookMsg').textContent = '', 3000);
+            } else {
+                document.getElementById('bookMsg').textContent = 'Failed to add book';
+                document.getElementById('bookMsg').style.color = '#c53030';
+            }
         } catch (e) {
-            console.error('Failed to load member data', e);
+            document.getElementById('bookMsg').textContent = 'Network error';
+            document.getElementById('bookMsg').style.color = '#c53030';
         }
-    }
-
-    function adminAction() {
-        alert('Admin actions coming soon');
     }
 </script>
 
