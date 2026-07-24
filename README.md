@@ -1,42 +1,38 @@
-# 📚 Library Management System
+# 📚 Membership & Subscription Platform (formerly Library Management System)
 
-A full-stack Library Management System built with **Java Spring Boot** and **MySQL**, featuring a clean HTML/CSS/JS frontend. Designed to manage books, users, transactions, fines, and periodicals for a public library.
+A secure, full-stack **Subscription & Membership Management Platform** built with **Java Spring Boot**, **JWT Authentication**, and **MySQL**, featuring an interactive frontend. Designed to manage digital memberships, resource borrowing, fine processing, and platform analytics with role-based access controls.
 
 🔗 **Live Demo:** [library-management-system-production-effd.up.railway.app/index.html](https://library-management-system-production-effd.up.railway.app/index.html)
+
+> ⚠️ **Note:** The live deployment hosted on Railway uses trial credits, which are scheduled to expire in approximately **10 days**. If the live demo becomes unavailable, please follow the local setup instructions below.
 
 ---
 
 ## ✨ Features
 
-### Books & Copies
-- Add books and manage multiple physical copies per title
-- Track availability of each copy independently
-- Mark copies as damaged or lost
-- Real-time available copy count (calculated, never stored)
+### 🔐 Authentication & Role-Based Access Control (RBAC)
+- **JWT (JSON Web Tokens):** Stateless, secure token-based authentication using `jjwt 0.12.3`.
+- **Role Hierarchy:** Supports `MEMBER`, `LIBRARIAN`, and `ADMIN` roles.
+- **Protected API Endpoints:** Restricts operations like adding books, viewing overall analytics, or managing user accounts based on JWT role claims.
 
-### Users & Membership
-- Register library members
-- Grant/revoke membership with expiry dates
-- Only members with active membership can borrow books
-- Non-members can read in-library without restrictions
+### 👥 Users & Membership Management
+- User registration and login flow integrated with JWT generation.
+- Dynamic membership issuance and expiry tracking.
+- Automatic borrowing eligibility verification based on active membership status.
 
-### Transactions
-- Issue books to members (with membership and availability checks)
-- Return books with condition reporting (Good/Damaged/Lost)
-- Full transaction history with status tracking (ISSUED → RETURNED/DAMAGED/LOST)
-- Auto-recorded issue and return dates
+### 📖 Resource & Inventory Management
+- Physical asset/copy tracking with independent availability statuses.
+- Asset condition reporting (Good, Damaged, Lost) with automated availability calculation.
+- Specialized tracking for daily periodicals, newspapers, and magazines.
 
-### Fines
-- Automatically generated when a book is returned damaged or lost
-- ₹200 for damaged books, ₹500 for lost books
-- Track paid/unpaid status
-- View all unpaid fines across the system
+### 💳 Transactions & Automated Fines
+- Real-time issuance and return flows guarded by authorization checks.
+- Automatic fine assessment upon returning damaged or lost items (₹200 for damaged, ₹500 for lost).
+- Fine payment tracking and status updates across user accounts.
 
-### Periodicals
-- Manage newspapers and magazines separately from books
-- Track today's available periodicals by language and type
-- In-library use tracking (mark in-use/returned without full transaction)
-- No membership required to read periodicals
+### 📊 Admin Analytics Dashboard
+- High-level platform stats: Total Users, Active Memberships, Total Transactions, and Collected Fines.
+- Global fine management and full user management capabilities.
 
 ---
 
@@ -44,10 +40,11 @@ A full-stack Library Management System built with **Java Spring Boot** and **MyS
 
 | Layer | Technology |
 |-------|-----------|
-| Backend | Java 21, Spring Boot 4.1 |
-| Database | MySQL 9.7 |
+| Backend | Java 21, Spring Boot 3.5+ |
+| Security | JWT (io.jsonwebtoken:jjwt 0.12.3) |
+| Database | MySQL 8+ |
 | ORM | Spring Data JPA + Hibernate |
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
+| Frontend | HTML5, CSS3, Vanilla JavaScript (Fetch API + LocalStorage) |
 | Build Tool | Maven |
 | Deployment | Railway |
 | Version Control | Git + GitHub |
@@ -57,19 +54,21 @@ A full-stack Library Management System built with **Java Spring Boot** and **MyS
 ## 🗄️ Database Design
 
 Six interconnected entities with proper relational design:
-Book (1) ──── (many) BookCopy
-User (1) ──── (many) Transaction
+
+```text
+Book (1) ────── (many) BookCopy
+User (1) ────── (many) Transaction
 BookCopy (1) ── (many) Transaction
-Transaction (1) ─ (1) Fine
-User (1) ──── (many) Fine
+Transaction (1) ── (1) Fine
+User (1) ────── (many) Fine
 Periodical (standalone)
+---
 
 Key design decisions:
-- **Book vs BookCopy separation** — titles exist once, physical copies tracked individually
-- **Calculated availability** — available copy count computed live via Java Streams, never stored as a separate field
-- **Auto-fine generation** — fines created automatically in the return flow when condition is DAMAGED or LOST
-- **Membership enforcement** — service layer rejects book issuance for non-members before any DB operation
-
+-JWT Token Claims: Role and identity context injected into requests via interceptors/headers to enforce controller-level security.
+-Book vs BookCopy separation: Titles exist once; physical copies are tracked individually.
+-Calculated availability: Available copy count computed live via Java Streams, never stored as a mutable field.
+-Auto-fine generation: Fines created automatically during returns when condition is marked DAMAGED or LOST.
 ---
 
 ## 🚀 API Endpoints
@@ -151,10 +150,16 @@ CREATE DATABASE library_db;
 
 Edit `src/main/resources/application.properties`:
 ```properties
+spring.application.name=library-management
 spring.datasource.url=${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/library_db}
 spring.datasource.username=${SPRING_DATASOURCE_USERNAME:root}
 spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:your_password}
-spring.jpa.hibernate.ddl-auto=update
+spring.jpa.hibernate.ddl-auto=${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+spring.jpa.show-sql=true
+
+# JWT Configuration (Provide a secret key of at least 32 characters)
+jwt.secret=${JWT_SECRET:your-super-secret-key-that-is-at-least-32-characters-long}
+jwt.expiration=86400000
 ```
 
 4. **Run the application**
@@ -170,11 +175,13 @@ Navigate to: `http://localhost:8080/index.html`
 
 ## 💡 Key Technical Decisions & Learnings
 
-- **Reserved SQL keyword conflict** — `condition` is a reserved MySQL keyword; renamed to `bookCondition` after debugging a schema creation failure
-- **Circular JSON serialization** — solved bidirectional JPA relationship infinite loop using `@JsonIgnoreProperties`
-- **Package case sensitivity** — Java package declarations must exactly match folder names on disk; inconsistent casing caused compilation failures
-- **CORS resolution** — served frontend from Spring Boot's `static` folder to avoid cross-origin issues entirely
-- **ORM cascade behavior** — used `CascadeType.ALL` for parent-child relationships to maintain referential integrity
+-JWT Stateless Security: Managed authentication token generation and verification using io.jsonwebtoken, storing tokens in browser localStorage and passing them via authorization headers/request attributes.
+
+-Reserved SQL keyword conflict: Renamed reserved keyword condition to bookCondition to avoid MySQL schema initialization errors.
+
+-Circular JSON serialization: Prevented infinite recursion loops in bidirectional JPA relations using @JsonIgnoreProperties.
+
+-CORS & Static Serving: Served the frontend directly from Spring Boot's static assets directory to simplify request handling and avoid cross-origin header complications.
 
 ---
 
