@@ -1,11 +1,13 @@
 package com.library.library_management.Service;
 
 import java.time.LocalDate;
-import com.library.library_management.model.User;
-import com.library.library_management.Repository.UserRepository;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.List;
+
+import com.library.library_management.Repository.UserRepository;
+import com.library.library_management.model.User;
 
 @Service
 public class UserService {
@@ -26,6 +28,11 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
+    public User getUserByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
     public boolean canBorrow(Long userId) {
         User user = getUserById(userId);
         return user.isHasMembership();
@@ -37,9 +44,4 @@ public class UserService {
         user.setMembershipExpiryDate(expiryDate);
         return userRepository.save(user);
     }
-    public User getUserByUsername(String username) {
-    return userRepository.findByUsername(username)
-            .orElseThrow(() -> new RuntimeException("User not found"));
-}
-
 }
