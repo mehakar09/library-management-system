@@ -69,7 +69,9 @@ Key design decisions:
 -Book vs BookCopy separation: Titles exist once; physical copies are tracked individually.
 -Calculated availability: Available copy count computed live via Java Streams, never stored as a mutable field.
 -Auto-fine generation: Fines created automatically during returns when condition is marked DAMAGED or LOST.
+```
 ---
+
 
 ## 🚀 API Endpoints
 
